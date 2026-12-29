@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>DocPulse — Hybrid RAG Engine &amp; Automated Evals</title>
+  <style>
+    :root {
+      --bg: #000000;
+      --panel: #0a0a0c;
+      --panel2: #121216;
+      --ink: #fafafa;
+      --muted: #a1a1aa;
+      --line: #27272a;
+      --accent: #2ef2c8;
+      --blue: #60a5fa;
+      --warn: #fbbf24;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 15px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      overflow-x: hidden;
+    }
+    .mono { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .wrap { width: min(1160px, calc(100% - 40px)); margin: 0 auto; padding: 28px 0 60px; }
+    header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 16px; padding-bottom: 22px; border-bottom: 1px solid var(--line); margin-bottom: 26px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center;
+      border: 1px solid var(--accent); color: var(--accent); font-weight: 700; font-size: 13px;
+      background: #07211c;
+    }
+    h1 { font-size: 20px; margin: 0; letter-spacing: -.03em; }
+    .sub { font-size: 12px; color: var(--muted); }
+    .status-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill {
+      padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line);
+      background: var(--panel); font-size: 11px; color: var(--muted);
+    }
+    .pill b { color: var(--accent); font-weight: 600; }
+    .grid { display: grid; grid-template-columns: 1.3fr .7fr; gap: 20px; align-items: start; }
+    .card {
+      background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+      padding: 20px; margin-bottom: 20px;
+    }
+    .card h2 { font-size: 14px; text-transform: uppercase; letter-spacing: .1em; color: var(--accent); margin: 0 0 14px; }
+    textarea, input[type="text"], select {
+      width: 100%; background: var(--panel2); color: var(--ink); border: 1px solid var(--line);
+      border-radius: 10px; padding: 11px 13px; font: inherit; outline: none;
+    }
+    textarea:focus, input[type="text"]:focus, select:focus { border-color: var(--accent); }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; align-items: center; }
+    .controls select { width: auto; min-width: 170px; }
+    .btn {
+      border: 1px solid transparent; border-radius: 9px; padding: 10px 16px;
+      font: 600 13px/1 inherit; cursor: pointer; transition: opacity .15s, border-color .15s;
+    }
+    .btn.primary { background: var(--accent); color: #000; }
+    .btn.secondary { background: var(--panel2); color: var(--ink); border-color: var(--line); }
+    .btn.secondary:hover { border-color: var(--accent); }
+    .btn:disabled { opacity: .5; cursor: not-allowed; }
+    .answer-box {
+      margin-top: 16px; padding: 16px; border-radius: 10px; background: var(--panel2);
+      border: 1px solid #2ef2c844; font-size: 15px; line-height: 1.7;
+    }
+    .metrics-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; font-size: 11px; color: var(--muted); }
+    .metrics-row span { background: #000; border: 1px solid var(--line); padding: 3px 8px; border-radius: 6px; }
+    .sources { margin-top: 16px; display: grid; gap: 10px; }
+    .src {
+      background: #060608; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px;
+    }
+    .src-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-bottom: 6px; font-size: 12px; }
+    .src-title { color: var(--blue); font-weight: 600; }
+    .scores { display: flex; flex-wrap: wrap; gap: 6px; font-size: 11px; color: var(--muted); }
+    .scores b { color: var(--accent); }
+    .src p { margin: 0; font-size: 13px; color: #d4d4d8; line-height: 1.55; }
+    .doc-list { display: grid; gap: 8px; margin-top: 12px; }
+    .doc-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 9px 11px; border-radius: 8px; background: var(--panel2); border: 1px solid var(--line); font-size: 12px;
+    }
+    .doc-item button {
+      background: transparent; border: 0; color: #f87171; cursor: pointer; font-size: 12px; padding: 2px 6px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 12px; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+    th { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+    tr.best td:first-child { color: var(--accent); font-weight: 700; }
+    .bar-wrap { width: 110px; height: 7px; background: #18181b; border-radius: 99px; overflow: hidden; display: inline-block; vertical-align: middle; margin-left: 6px; }
+    .bar { height: 100%; background: var(--accent); border-radius: 99px; }
+    .hint { font-size: 12px; color: var(--muted); margin-top: 8px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .chip {
+      background: #000; border: 1px solid var(--line); color: var(--muted); border-radius: 999px;
+      padding: 4px 10px; font-size: 11px; cursor: pointer;
+    }
+    .chip:hover { border-color: var(--accent); color: var(--ink); }
+    @media (max-width: 880px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo mono">DP</div>
+        <div>
+          <h1>DocPulse</h1>
+          <div class="sub">Citation-Grounded Hybrid RAG Engine &amp; Automated Eval Harness</div>
+        </div>
+      </div>
+      <div class="status-pills mono" id="statusPills">
+        <span class="pill">embedder: <b id="pEmbedder">—</b></span>
+        <span class="pill">docs: <b id="pDocs">0</b></span>
+        <span class="pill">chunks: <b id="pChunks">0</b></span>
+      </div>
+    </header>
+
+    <div class="grid">
+      <div>
+        <div class="card">
+          <h2 class="mono">01 / Ask &amp; Compare Retrieval</h2>
+          <textarea id="question" rows="2" placeholder="Ask a question across your indexed documents...">Why does Reciprocal Rank Fusion avoid naive score addition between BM25 and cosine similarity?</textarea>
+          <div class="chips">
+            <button class="chip" data-q="What are the recommended default k1 and b parameters for BM25Okapi?">BM25 defaults</button>
+            <button class="chip" data-q="Which pgvector index gives higher query recall-per-millisecond at the cost of slower builds and more RAM?">HNSW vs IVFFlat</button>
+            <button class="chip" data-q="How do you prevent a cache stampede or thundering herd when a popular Redis key expires?">Redis stampede</button>
+            <button class="chip" data-q="Why should CPU-bound PyTorch or PDF parsing not run inside an async def FastAPI route?">FastAPI blocking</button>
+          </div>
+          <div class="controls">
+            <select id="mode" aria-label="Retrieval mode">
+              <option value="hybrid_rerank" selected>hybrid_rerank (BM25 + Dense + RRF + Rerank)</option>
+              <option value="hybrid_rrf">hybrid_rrf (BM25 + Dense + RRF)</option>
+              <option value="bm25">bm25 (Lexical baseline)</option>
+              <option value="dense">dense (Vector baseline)</option>
+            </select>
+            <select id="topk" aria-label="Top K">
+              <option value="3">top_k = 3</option>
+              <option value="5" selected>top_k = 5</option>
+              <option value="8">top_k = 8</option>
+            </select>
+            <button class="btn primary" id="askBtn">Run Query</button>
+          </div>
+          <div id="answerArea"></div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+            <h2 class="mono" style="margin:0;">02 / Automated Eval Benchmark</h2>
+            <button class="btn primary" id="evalBtn">Run 20-Query Benchmark</button>
+          </div>
+          <div class="hint">Evaluates all 4 retrieval modes head-to-head on <span class="mono">eval_dataset/golden_qa.json</span>.</div>
+          <div id="evalArea" class="hint" style="margin-top:12px;">Click “Run 20-Query Benchmark” to measure Recall@K, MRR, keyword coverage, and latency.</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <h2 class="mono">03 / Ingest Documents</h2>
+          <input type="file" id="fileInput" accept=".pdf,.md,.txt,.py,.ts,.js,.json,.yaml,.yml" style="margin-bottom:10px;font-size:13px;">
+          <button class="btn secondary" id="uploadBtn" style="width:100%;">Upload &amp; Index File</button>
+          <div class="hint" id="uploadMsg">Supports PDF, Markdown, TXT, Python, TS/JS, JSON, YAML.</div>
+        </div>
+
+        <div class="card">
+          <h2 class="mono">04 / Indexed Corpus</h2>
+          <div class="doc-list" id="docList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    async function refreshHealthAndDocs() {
+      const [h, d] = await Promise.all([
+        fetch('/health').then((r) => r.json()),
+        fetch('/api/documents').then((r) => r.json()),
+      ]);
+      $('pEmbedder').textContent = h.embedder;
+      $('pDocs').textContent = h.document_count;
+      $('pChunks').textContent = h.chunk_count;
+
+      const list = $('docList');
+      if (!d.documents.length) {
+        list.innerHTML = '<div class="hint">No documents indexed.</div>';
+        return;
+      }
+      list.innerHTML = d.documents.map((doc) => `
+        <div class="doc-item">
+          <div>
+            <div class="mono" style="color:#fafafa;">${escapeHtml(doc.filename)}</div>
+            <div class="hint" style="margin:0;">${doc.chunk_count} chunks · ${doc.total_words} words</div>
+          </div>
+          <button type="button" onclick="deleteDoc('${doc.doc_id}')">Delete</button>
+        </div>
+      `).join('');
+    }
+
+    async function deleteDoc(id) {
+      await fetch(`/api/documents/${encodeURIComponent(id)}`, { method: 'DELETE' });
+      refreshHealthAndDocs();
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    }
+
+    async function runQuery() {
+      const q = $('question').value.trim();
+      if (!q) return;
+      $('askBtn').disabled = true;
+      $('askBtn').textContent = 'Searching...';
+      try {
+        const res = await fetch('/api/query', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ question: q, mode: $('mode').value, top_k: Number($('topk').value) }),
+        }).then((r) => r.json());
+
+        const sourcesHtml = res.sources.map((s) => `
+          <div class="src">
+            <div class="src-head mono">
+              <span class="src-title">[${s.citation}] ${escapeHtml(s.filename)} · ${escapeHtml(s.section)}</span>
+              <span class="scores">
+                <span>score <b>${s.score}</b></span>
+                <span>bm25 ${s.bm25_score}</span>
+                <span>dense ${s.dense_score}</span>
+                <span>rrf ${s.rrf_score}</span>
+                ${s.rerank_score ? `<span>rerank ${s.rerank_score}</span>` : ''}
+              </span>
+            </div>
+            <p>${escapeHtml(s.text)}</p>
+          </div>
+        `).join('');
+
+        $('answerArea').innerHTML = `
+          <div class="answer-box">${escapeHtml(res.answer)}</div>
+          <div class="metrics-row mono">
+            <span>mode: ${res.mode}</span>
+            <span>latency: ${res.retrieval_latency_ms} ms</span>
+            <span>generator: ${escapeHtml(res.generator)}</span>
+            <span>citations: ${res.citation_count}</span>
+            <span>grounding overlap: ${(res.grounding_overlap * 100).toFixed(0)}%</span>
+          </div>
+          <div class="sources">${sourcesHtml}</div>
+        `;
+      } finally {
+        $('askBtn').disabled = false;
+        $('askBtn').textContent = 'Run Query';
+      }
+    }
+
+    function renderEval(data) {
+      const modes = ['dense', 'bm25', 'hybrid_rrf', 'hybrid_rerank'];
+      const rows = modes.map((m) => {
+        const r = data.modes[m];
+        if (!r) return '';
+        const pct = Math.round((r.section_recall_at_1 ?? r.mrr) * 100);
+        return `
+          <tr class="${m === data.best_mode ? 'best' : ''}">
+            <td class="mono">${m}${m === data.best_mode ? ' ★' : ''}</td>
+            <td class="mono">${(r.recall_at_1 * 100).toFixed(1)}%</td>
+            <td class="mono">${((r.section_recall_at_1 ?? 0) * 100).toFixed(1)}% <span class="bar-wrap"><span class="bar" style="width:${pct}%"></span></span></td>
+            <td class="mono">${((r.section_recall_at_3 ?? 0) * 100).toFixed(1)}%</td>
+            <td class="mono">${r.mrr.toFixed(3)}</td>
+            <td class="mono">${(r.keyword_coverage_at_5 * 100).toFixed(1)}%</td>
+            <td class="mono">${r.avg_latency_ms} ms</td>
+          </tr>
+        `;
+      }).join('');
+      $('evalArea').innerHTML = `
+        <div class="hint mono" style="margin-bottom:4px;">embedder: ${escapeHtml(data.embedder)} · queries: ${data.dataset_size} · best: <b style="color:var(--accent);">${data.best_mode}</b></div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>Mode</th><th>Doc R@1</th><th>Sec R@1</th><th>Sec R@3</th><th>MRR</th><th>KW Cov@5</th><th>Avg Lat</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    async function runEval() {
+      $('evalBtn').disabled = true;
+      $('evalBtn').textContent = 'Benchmarking...';
+      try {
+        const res = await fetch('/api/eval/run', { method: 'POST' }).then((r) => r.json());
+        renderEval(res);
+      } finally {
+        $('evalBtn').disabled = false;
+        $('evalBtn').textContent = 'Run 20-Query Benchmark';
+      }
+    }
+
+    async function uploadFile() {
+      const f = $('fileInput').files[0];
+      if (!f) { $('uploadMsg').textContent = 'Choose a file first.'; return; }
+      const fd = new FormData();
+      fd.append('file', f);
+      $('uploadBtn').disabled = true;
+      try {
+        const resp = await fetch('/api/documents/ingest', { method: 'POST', body: fd });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data.detail || 'Upload failed');
+        $('uploadMsg').textContent = `Indexed ${data.document.filename} (${data.document.chunk_count} chunks).`;
+        $('fileInput').value = '';
+        refreshHealthAndDocs();
+      } catch (e) {
+        $('uploadMsg').textContent = e.message;
+      } finally {
+        $('uploadBtn').disabled = false;
+      }
+    }
+
+    document.querySelectorAll('.chip').forEach((c) => {
+      c.addEventListener('click', () => { $('question').value = c.dataset.q; runQuery(); });
+    });
+    $('askBtn').addEventListener('click', runQuery);
+    $('evalBtn').addEventListener('click', runEval);
+    $('uploadBtn').addEventListener('click', uploadFile);
+
+    (async () => {
+      await refreshHealthAndDocs();
+      const latest = await fetch('/api/eval/latest').then((r) => r.json());
+      if (latest && latest.results) renderEval(latest.results);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,142 @@
+[
+  {
+    "id": "q01",
+    "question": "Why does fusing ranked positions beat adding raw lexical and vector scores?",
+    "expected_doc": "02_hybrid_retrieval_bm25_rrf.md",
+    "expected_section": "Combining Rankings with RRF",
+    "expected_keywords": ["unbounded", "cosine", "rank", "60"]
+  },
+  {
+    "id": "q02",
+    "question": "Which tuning constants control term saturation and length normalization in BM25Okapi?",
+    "expected_doc": "02_hybrid_retrieval_bm25_rrf.md",
+    "expected_section": "Why Lexical Retrieval Still Matters",
+    "expected_keywords": ["k1=1.5", "b=0.75"]
+  },
+  {
+    "id": "q03",
+    "question": "When is HNSW preferred over IVFFlat in PostgreSQL vector search?",
+    "expected_doc": "03_postgres_pgvector_indexing.md",
+    "expected_section": "IVFFlat vs HNSW Indexes",
+    "expected_keywords": ["hnsw", "ivfflat", "recall", "ram"]
+  },
+  {
+    "id": "q04",
+    "question": "Why might Postgres silently fall back to a sequential scan on a vector column?",
+    "expected_doc": "03_postgres_pgvector_indexing.md",
+    "expected_section": "Distance Operators & Normalization",
+    "expected_keywords": ["vector_cosine_ops", "sequential scan"]
+  },
+  {
+    "id": "q05",
+    "question": "How do you stop a thundering herd when a hot key expires in Redis?",
+    "expected_doc": "04_redis_caching_strategies.md",
+    "expected_section": "Mitigating Stampedes & Stale Reads",
+    "expected_keywords": ["jitter", "mutex", "stale-while-revalidate"]
+  },
+  {
+    "id": "q06",
+    "question": "How can multiple backend replicas share a strict HTTP 429 rate limit window?",
+    "expected_doc": "04_redis_caching_strategies.md",
+    "expected_section": "Sliding-Window Rate Limiting",
+    "expected_keywords": ["zset", "lua", "429", "retry-after"]
+  },
+  {
+    "id": "q07",
+    "question": "How do you keep a memory-bounded Redis cache from crashing with OOM?",
+    "expected_doc": "04_redis_caching_strategies.md",
+    "expected_section": "Memory Eviction Policies",
+    "expected_keywords": ["maxmemory", "allkeys-lru", "volatile-lfu"]
+  },
+  {
+    "id": "q08",
+    "question": "What happens if heavy model inference or PDF extraction runs inside async def?",
+    "expected_doc": "05_fastapi_production_patterns.md",
+    "expected_section": "Async vs Blocking CPU Work",
+    "expected_keywords": ["event loop", "threadpool"]
+  },
+  {
+    "id": "q09",
+    "question": "How do you block path traversal on file upload endpoints?",
+    "expected_doc": "05_fastapi_production_patterns.md",
+    "expected_section": "Request Validation & Error Contracts",
+    "expected_keywords": ["path.name", "allowlist", "traversal"]
+  },
+  {
+    "id": "q10",
+    "question": "How do you speed up Docker rebuilds when editing application code?",
+    "expected_doc": "06_docker_cicd_deployment.md",
+    "expected_section": "Multi-Stage Container Builds",
+    "expected_keywords": ["layer caching", "requirements.txt"]
+  },
+  {
+    "id": "q11",
+    "question": "How do containers wait until the database is actually accepting traffic?",
+    "expected_doc": "06_docker_cicd_deployment.md",
+    "expected_section": "Docker Compose Orchestration",
+    "expected_keywords": ["healthcheck", "depends_on", "service_healthy"]
+  },
+  {
+    "id": "q12",
+    "question": "What word window size and overlap avoids losing context without diluting embeddings?",
+    "expected_doc": "01_rag_architecture.md",
+    "expected_section": "Chunking Strategy",
+    "expected_keywords": ["120", "250", "overlap"]
+  },
+  {
+    "id": "q13",
+    "question": "Which metric specifically rewards putting the correct document in the very first slot?",
+    "expected_doc": "01_rag_architecture.md",
+    "expected_section": "Offline Evaluation Metrics",
+    "expected_keywords": ["mrr", "rank 1", "recall@k"]
+  },
+  {
+    "id": "q14",
+    "question": "How can automated post-checks verify LLM answers against retrieved spans?",
+    "expected_doc": "01_rag_architecture.md",
+    "expected_section": "Citation Verification & Grounding",
+    "expected_keywords": ["citation", "grounding overlap", "out-of-range"]
+  },
+  {
+    "id": "q15",
+    "question": "Why run a cross-encoder after pulling a larger candidate pool?",
+    "expected_doc": "02_hybrid_retrieval_bm25_rrf.md",
+    "expected_section": "Second-Stage Reranking",
+    "expected_keywords": ["reranker", "precision", "ms-marco", "mrr"]
+  },
+  {
+    "id": "q16",
+    "question": "What trade-off happens when filtering by tenant before walking an HNSW graph?",
+    "expected_doc": "03_postgres_pgvector_indexing.md",
+    "expected_section": "Hybrid Filtering & Migrations",
+    "expected_keywords": ["tenant_id", "iterative", "0.8+"]
+  },
+  {
+    "id": "q17",
+    "question": "How do you roll out new database indexes without locking live production writes?",
+    "expected_doc": "03_postgres_pgvector_indexing.md",
+    "expected_section": "Hybrid Filtering & Migrations",
+    "expected_keywords": ["concurrently", "migration"]
+  },
+  {
+    "id": "q18",
+    "question": "Explain the cache-aside read miss workflow and expiration policy.",
+    "expected_doc": "04_redis_caching_strategies.md",
+    "expected_section": "Cache-Aside Pattern",
+    "expected_keywords": ["cache-aside", "ttl", "24 hours", "invalidation"]
+  },
+  {
+    "id": "q19",
+    "question": "What replaces deprecated startup and shutdown hooks in modern FastAPI?",
+    "expected_doc": "05_fastapi_production_patterns.md",
+    "expected_section": "Lifespan & Dependency Management",
+    "expected_keywords": ["lifespan", "deprecated"]
+  },
+  {
+    "id": "q20",
+    "question": "How should credentials and environment files be handled across Docker and git?",
+    "expected_doc": "06_docker_cicd_deployment.md",
+    "expected_section": "Zero-Secret Hygiene",
+    "expected_keywords": [".env.example", ".gitignore", "secrets"]
+  }
+]
