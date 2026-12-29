@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: docpulse
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: DOCPULSE_EMBEDDER
+        value: tfidf
+      - key: DOCPULSE_CHUNK_SIZE
+        value: "140"
+      - key: DOCPULSE_CHUNK_OVERLAP
+        value: "28"
+      - key: DOCPULSE_RRF_K
+        value: "60"
