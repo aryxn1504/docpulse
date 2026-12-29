@@ -1,5 +1,7 @@
 # DocPulse — Citation-Grounded Hybrid RAG Engine & Automated Evals
 
+**Live Demo:** [https://docpulse-msoo.onrender.com/](https://docpulse-msoo.onrender.com/) · **API Docs:** [https://docpulse-msoo.onrender.com/docs](https://docpulse-msoo.onrender.com/docs)
+
 A modular **Python + FastAPI** Retrieval-Augmented Generation (RAG) engine comparing **dense vector**, **BM25 lexical**, **Reciprocal Rank Fusion (RRF)**, and **multi-signal reranking** head-to-head with inline citation verification and an automated 20-query evaluation harness.
 
 > Works 100% offline out of the box (SQLite + `scikit-learn` TF-IDF/SVD + BM25Okapi + extractive cited synthesis). Set `DOCPULSE_EMBEDDER=sbert` for neural `sentence-transformers` embeddings (`all-MiniLM-L6-v2` + optional `CrossEncoder` reranker), and optionally add `GROQ_API_KEY` or `GEMINI_API_KEY` for LLM answer synthesis.
